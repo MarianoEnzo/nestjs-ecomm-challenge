@@ -1,46 +1,87 @@
 import { Type } from 'class-transformer';
 import {
-  ArrayMinSize,
-  IsDefined,
+  IsArray,
   IsIn,
   IsNotEmpty,
   IsNumber,
+  IsOptional,
   IsString,
   ValidateNested,
 } from 'class-validator';
 import { variationTypesKeys } from 'src/database/entities/product.entity';
-import { ProductDetails, ProductDetailsTypeFn } from './productDetails';
+
+export class CreateProductVariationDto {
+  @IsString()
+  @IsNotEmpty()
+  sizeCode: string;
+
+  @IsString()
+  @IsNotEmpty()
+  colorName: string;
+
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  imageUrls?: string[];
+}
 
 export class CreateProductDto {
+  @IsString()
+  @IsNotEmpty()
+  title: string;
+
+  @IsString()
+  @IsNotEmpty()
+  code: string;
+
   @IsNumber()
   @IsNotEmpty()
-  public categoryId: number;
+  categoryId: number;
+
+  @IsString()
+  @IsIn(variationTypesKeys)
+  variationType: string;
+
+  @IsString()
+  @IsOptional()
+  description?: string;
+
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  about?: string[];
+
+  @IsOptional()
+  details?: Record<string, any>;
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateProductVariationDto)
+  variations: CreateProductVariationDto[];
 }
 
 export class ProductDetailsDto {
   @IsString()
   @IsNotEmpty()
-  public title: string;
+  title: string;
 
   @IsString()
   @IsNotEmpty()
-  public code: string;
+  code: string;
 
-  @IsDefined()
   @IsString()
   @IsIn(variationTypesKeys)
-  public variationType: string;
+  variationType: string;
 
-  @IsDefined()
-  @Type(ProductDetailsTypeFn)
-  @ValidateNested()
-  public details: ProductDetails;
+  @IsOptional()
+  details?: Record<string, any>;
 
-  @ArrayMinSize(1)
+  @IsArray()
   @IsString({ each: true })
-  public about: string[];
+  @IsOptional()
+  about?: string[];
 
   @IsString()
-  @IsNotEmpty()
-  public description: string;
+  @IsOptional()
+  description?: string;
 }
